@@ -6,7 +6,7 @@ class Settings(BaseSettings):
     # Project Metadata
     PROJECT_NAME: str = "Creator Content Analytics Platform"
     API_V1_STR: str = "/api/v1"
-    ENVIRONMENT: str = "development"
+    ENVIRONMENT: str = "production"
 
     # Primary Database: PostgreSQL (Users, RBAC, Social Accounts, Aggregated Metrics)
     # POSTGRES_URL: str = "postgresql+psycopg2://postgres:postgres@localhost:5432/creator_analytics"
@@ -27,8 +27,8 @@ class Settings(BaseSettings):
 
     # Frontend CORS Origin (React + Vite)
     # FRONTEND_URL: str = "http://localhost:5173"
-    FRONTEND_URL: str = "http://localhost:5173"
-    CORS_ORIGINS: str = "http://localhost:5173"
+    FRONTEND_URL: str = "https://creator-iq-xi-fawn.vercel.app"
+    CORS_ORIGINS: str = "http://localhost:5173,https://creator-iq-xi-fawn.vercel.app"
 
     @property
     def cors_origins_list(self) -> list[str]:
@@ -42,7 +42,7 @@ class Settings(BaseSettings):
     # OAuth2 & Platform API Keys (Optional at startup; required when connecting platforms)
     GOOGLE_CLIENT_ID: str = ""
     GOOGLE_CLIENT_SECRET: str = ""
-    GOOGLE_REDIRECT_URI: str = "http://127.0.0.1:8000/api/v1/oauth/youtube/callback"
+    GOOGLE_REDIRECT_URI: str = "https://creatoriq-p5gv.onrender.com/api/v1/oauth/youtube/callback"
     YOUTUBE_API_KEY: str = ""
     META_APP_ID: str = ""          # Used for Instagram & Facebook Graph APIs
     META_APP_SECRET: str = ""
