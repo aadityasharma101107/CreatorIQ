@@ -14,7 +14,7 @@ from app.schemas.auth import (
     TokenResponse,
     UserResponse,
 )
-ALLOWED_ROLES = {"creator", "agency", "marketing_team"}
+ALLOWED_ROLES = {"creator", "agency", "marketing_team", "admin"}
 
 
 

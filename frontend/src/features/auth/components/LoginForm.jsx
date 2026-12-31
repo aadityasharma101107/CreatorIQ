@@ -1,21 +1,20 @@
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link,  useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { extractApiError } from "../services/authApi";
 import { Eye, EyeOff } from "lucide-react";
 export default function LoginForm() {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
-
+  // const location = useLocation();
+  
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  
 
-  const redirectTo =
-    location.state?.from?.pathname || "/dashboard/youtube/content-analytics";
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -23,8 +22,13 @@ export default function LoginForm() {
     setIsSubmitting(true);
 
     try {
-      await login({ email: email.trim(), password });
-      navigate(redirectTo, { replace: true });
+      const loggedInUser = await login({ email: email.trim(), password });
+      const userRole = String(loggedInUser?.role || "").trim().toLowerCase();
+
+      navigate(
+        userRole === "admin" ? "/dashboard/admin" : "/dashboard/overview",
+        { replace: true }
+      );
     } catch (err) {
       setError(extractApiError(err, "Failed to sign in. Please try again."));
     } finally {

@@ -46,7 +46,7 @@ class SocialAccount(Base):
     handle = Column(String(120), nullable=False)
     display_name = Column(String(150), nullable=False)
     # external_account_id = Column(String(128), nullable=True)
-    # followers_count = Column(Integer, default=0, nullable=False)
+    followers_count = Column(Integer, default=0, nullable=False)
     is_connected = Column(Boolean, default=True, nullable=False)
     is_active = Column(Boolean, default=False, nullable=False)
 

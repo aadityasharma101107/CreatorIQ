@@ -125,7 +125,7 @@ def get_accounts(
         description="Optional platform filter (youtube, instagram, facebook, x, linkedin, tiktok)",
     ),
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_role([Role.CREATOR])),
+    current_user: User = Depends(require_role([Role.CREATOR, Role.AGENCY, Role.MARKETING_TEAM, Role.ADMIN])),
 ) -> List[SocialAccountResponse]:
     """Return all connected social accounts (multi-account aware across all 6 platforms)."""
     return list_user_accounts(
@@ -165,7 +165,7 @@ def connect_account(
 def set_active_account(
     account_id: UUID,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_role([Role.CREATOR])),
+    current_user: User = Depends(require_role([Role.CREATOR, Role.AGENCY, Role.MARKETING_TEAM, Role.ADMIN])),
 ) -> SocialAccountResponse:
     """Switch which account's analytics are displayed for that account's platform."""
     return activate_platform_account(

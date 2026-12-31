@@ -128,3 +128,13 @@ export async function getPlatformGrowthTrends(
   const { data } = await axiosClient.get(`/analytics/${platform}/growth`, { params });
   return data;
 }
+
+export const getInstagramAuthUrl = async () => {
+  const { data } = await axiosClient.get("/oauth/instagram/authorize");
+  return data; // { auth_url: "https://www.instagram.com/oauth/authorize?..." }
+};
+
+export const syncInstagramAccount = async () => {
+  const { data } = await axiosClient.post("/oauth/instagram/sync");
+  return data; // { profile, media_count_fetched, media }
+};

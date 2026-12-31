@@ -3,10 +3,15 @@ import LoginForm from "../../features/auth/components/LoginForm";
 import { useAuth } from "../../features/auth/hooks/useAuth";
 
 export default function LoginPage() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
 
   if (!isLoading && isAuthenticated) {
-    return <Navigate to="/dashboard/youtube/content-analytics" replace />;
+    const role = String(user?.role || "").trim().toLowerCase();
+    const target =
+      role === "admin"
+        ? "/dashboard/admin"
+        : "/dashboard/youtube/content-analytics";
+    return <Navigate to={target} replace />;
   }
 
   return (

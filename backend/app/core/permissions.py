@@ -4,7 +4,7 @@ from typing import Dict, List
 
 class Role(str, Enum):
     CREATOR = "creator"
-    # ADMIN = "admin"       # Ready to uncomment when adding platform administrators
+    ADMIN = "admin"       # Ready to uncomment when adding platform administrators
     AGENCY = "agency"   # Ready to uncomment when adding agency/brand managers
     MARKETING_TEAM = "marketing_team"
 
@@ -19,6 +19,8 @@ ROLE_PERMISSIONS: Dict[Role, List[str]] = {
         "accounts:connect",     # OAuth2 linking for YouTube, Instagram, X, TikTok, Facebook, LinkedIn
         "accounts:disconnect",
         "profile:manage",
+        "revenue:view",
+        "revenue:manage",
     ],
     Role.AGENCY: [
         "dashboard:view",
@@ -28,6 +30,8 @@ ROLE_PERMISSIONS: Dict[Role, List[str]] = {
         "accounts:connect",     # OAuth2 linking for YouTube, Instagram, X, TikTok, Facebook, LinkedIn
         "accounts:disconnect",
         "profile:manage",
+        "revenue:view",
+        "revenue:manage",
     ],
     Role.MARKETING_TEAM: [
         "dashboard:view",
@@ -37,16 +41,14 @@ ROLE_PERMISSIONS: Dict[Role, List[str]] = {
         "accounts:connect",     # OAuth2 linking for YouTube, Instagram, X, TikTok, Facebook, LinkedIn
         "accounts:disconnect",
         "profile:manage",
+        "revenue:view",
+        "revenue:manage",
     ],
-    # Role.CREATOR: [
-    #     "dashboard:view",
-    #     "analytics:view",
-    #     "content:compare",
-    #     "reports:export",
-    #     "accounts:connect",     # OAuth2 linking for YouTube, Instagram, X, TikTok, Facebook, LinkedIn
-    #     "accounts:disconnect",
-    #     "profile:manage",
-    # ],
+    Role.ADMIN: [
+        "dashboard:view",
+        "admin:dashboard",
+        "admin:users:read",
+    ],
 }
 
 

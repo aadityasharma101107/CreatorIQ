@@ -4,6 +4,11 @@ import TrackPerformance from "../../../features/analytics/components/TrackPerfor
 import { usePlatformAnalytics } from "../../../features/analytics/hooks/usePlatformAnalytics";
 import { useEffect, useState } from "react";
 import { getYouTubeOAuthAuthorizeUrl } from "../../../features/analytics/services/analyticsApi";
+import {
+  getInstagramAuthUrl,
+  syncInstagramAccount,
+} from "../../../features/analytics/services/analyticsApi";
+
 
 export default function PlatformLayout() {
   const { platform } = useParams();
@@ -19,6 +24,7 @@ export default function PlatformLayout() {
   const [newDisplayName, setNewDisplayName] = useState("");
   const [newAccountId, setNewAccountId] = useState("");
   const [addAccountError, setAddAccountError] = useState("");
+  const [igBusy, setIgBusy] = useState(false);
 
   const {
     analytics,
@@ -103,12 +109,54 @@ export default function PlatformLayout() {
     }
   };
 
-  const tabs = [
-    { label: "Content Analytics", path: "content-analytics" },
-    { label: "Growth Analysis", path: "overview" },
-    { label: "Audience", path: "audience" },
-    { label: "Revenue", path: "revenue" },
-  ];
+  // const tabs = [
+  //   { label: "Content Analytics", path: "content-analytics" },
+  //   { label: "Growth Analysis", path: "overview" },
+  //   { label: "Audience", path: "audience" },
+  //   { label: "Revenue", path: "revenue" },
+  // ];
+  useEffect(() => {
+    if (platform === "instagram" && searchParams.get("connected") === "true") {
+      if (typeof refetch === "function") {
+        refetch();
+      }
+      searchParams.delete("connected");
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, [platform, searchParams, setSearchParams, refetch]);
+
+  const handleInstagramConnect = async () => {
+    setIgBusy(true);
+    try {
+      const { auth_url } = await getInstagramAuthUrl();
+      window.location.href = auth_url;
+    } catch (err) {
+      console.error("Failed to start Instagram OAuth:", err);
+      alert(
+        err?.response?.data?.detail ||
+          "Could not start Instagram connection. Check backend logs."
+      );
+      setIgBusy(false);
+    }
+  };
+
+  const handleInstagramSync = async () => {
+    setIgBusy(true);
+    try {
+      const result = await syncInstagramAccount();
+      alert(`Synced Instagram! Fetched ${result.media_count_fetched} post(s).`);
+      if (typeof refetch === "function") {
+        refetch();
+      }
+    } catch (err) {
+      console.error("Instagram sync failed:", err);
+      alert(err?.response?.data?.detail || "Failed to sync Instagram data.");
+    } finally {
+      setIgBusy(false);
+    }
+  };
+
+
 
   return (
     <div className="space-y-6">
@@ -285,27 +333,33 @@ export default function PlatformLayout() {
           {error}
         </div>
       )}
+      {platform === "instagram" && (
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            disabled={igBusy}
+            onClick={handleInstagramConnect}
+            className="rounded-xl bg-gradient-to-r from-pink-600 to-purple-600 px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
+          >
+            {igBusy ? "Redirecting..." : "Connect Instagram"}
+          </button>
+
+          <button
+            type="button"
+            disabled={igBusy}
+            onClick={handleInstagramSync}
+            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+          >
+            Sync Now
+          </button>
+        </div>
+      )}
+
 
       {/* Sub-navigation Tabs when account is connected */}
       {analytics?.account?.is_connected && (
         <>
-          <div className="flex gap-2 overflow-x-auto border-b border-slate-200 pb-px">
-            {tabs.map((tab) => (
-              <NavLink
-                key={tab.path}
-                to={`/dashboard/${platformConfig.id}/${tab.path}`}
-                className={({ isActive }) =>
-                  `border-b-2 px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition ${
-                    isActive
-                      ? "border-indigo-600 text-indigo-600"
-                      : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800"
-                  }`
-                }
-              >
-                {tab.label}
-              </NavLink>
-            ))}
-          </div>
+          
 
           <Outlet
             context={{

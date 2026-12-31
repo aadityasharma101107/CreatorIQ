@@ -12,6 +12,15 @@ sys.path.insert(0, os.path.realpath(os.path.join(os.path.dirname(__file__), ".."
 
 load_dotenv()
 from app.db import base
+from app.models.user import User  # noqa: F401
+from app.models.social_account import SocialAccount  # noqa: F401
+from app.models.content_item import ContentItem  # noqa: F401
+from app.models.audience_demographic import AudienceDemographic  # noqa: F401
+from app.models.hashtag_metric import HashtagMetric  # noqa: F401
+from app.models.revenue_entry import RevenueEntry  # noqa: F401
+
+# target_metadata = base.Base.metadata
+
 # config.set_main_option("sqlalchemy.url", os.getenv("POSTGRES_URL"))
 
 # this is the Alembic Config object, which provides

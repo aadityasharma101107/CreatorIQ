@@ -34,13 +34,23 @@ export default function RegisterForm() {
     setIsSubmitting(true);
 
     try {
-      await register({
+      const registeredUser = await register({
         full_name: fullName.trim(),
         email: email.trim(),
         password,
         role: role || "creator",
       });
-      navigate("/dashboard/youtube/content-analytics", { replace: true });
+
+      const userRole = String(registeredUser?.role || role || "")
+        .trim()
+        .toLowerCase();
+
+      navigate(
+        userRole === "admin"
+          ? "/dashboard/admin"
+          : "/dashboard/youtube/content-analytics",
+        { replace: true }
+      );
     } catch (err) {
       setError(
         extractApiError(err, "Failed to create account. Please try again.")
@@ -54,7 +64,7 @@ export default function RegisterForm() {
     <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
       <div className="mb-6 text-center">
         <h1 className="text-2xl font-bold text-slate-900">
-          Create Creator Account
+          Create Your Account
         </h1>
         <p className="mt-1 text-sm text-slate-500">
           Unify your YouTube, Instagram, X, TikTok, Facebook &amp; LinkedIn analytics
@@ -102,7 +112,7 @@ export default function RegisterForm() {
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="creator@example.com"
+            placeholder="yourname@example.com"
             className="mt-1 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
           />
         </div>
@@ -177,6 +187,7 @@ export default function RegisterForm() {
             <option value="creator">Creator (Default)</option>
             <option value="agency">Agency</option>
             <option value="marketing_team">Marketing Team</option>
+            <option value="admin">Administrator</option>
           </select>
         </div>
 

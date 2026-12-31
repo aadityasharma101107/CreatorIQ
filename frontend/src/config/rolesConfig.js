@@ -2,7 +2,7 @@ export const ROLES = {
   CREATOR: "creator",
   AGENCY: "agency",
   MARKETING_TEAM: "marketing_team",
-  // ADMIN: "admin",
+  ADMIN: "admin",
 };
 
 export const ROLE_PERMISSIONS = {
@@ -33,15 +33,11 @@ export const ROLE_PERMISSIONS = {
     "accounts:disconnect",
     "profile:manage",
   ],
-  // [ROLES.CREATOR]: [
-  //   "dashboard:view",
-  //   "analytics:view",
-  //   "content:compare",
-  //   "reports:export",
-  //   "accounts:connect",
-  //   "accounts:disconnect",
-  //   "profile:manage",
-  // ],
+  [ROLES.ADMIN]: [
+    "dashboard:view",
+    "admin:dashboard",
+    "admin:users:read",
+  ],
 };
 
 /**

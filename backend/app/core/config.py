@@ -1,4 +1,5 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
+import os
 
 
 class Settings(BaseSettings):
@@ -12,11 +13,11 @@ class Settings(BaseSettings):
     POSTGRES_URL: str = "mysql+pymysql://root:Admin123!@127.0.0.1:3306/internship_db"
 
     # Secondary Database: MongoDB (Raw API Payloads & Unstructured Social Logs)
-    MONGO_URL: str = "mongodb://localhost:27017"
+    MONGO_URL: str = "mongodb://mongodb:27017"
     MONGO_DB_NAME: str = "creator_analytics_raw"
 
     # Cache & Celery Broker: Redis
-    REDIS_URL: str = "redis://localhost:6379/0"
+    REDIS_URL: str = "redis://redis:6379/0"
 
     # JWT Authentication Settings
     SECRET_KEY: str = "CHANGE_THIS_TO_A_STRONG_256_BIT_SECRET_KEY_IN_ENV"
@@ -25,8 +26,13 @@ class Settings(BaseSettings):
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
     # Frontend CORS Origin (React + Vite)
+    # FRONTEND_URL: str = "http://localhost:5173"
     FRONTEND_URL: str = "http://localhost:5173"
+    CORS_ORIGINS: str = "http://localhost:5173"
 
+    @property
+    def cors_origins_list(self) -> list[str]:
+        return [o.strip().rstrip("/") for o in self.CORS_ORIGINS.split(",") if o.strip()]
 
     # Live social connetor settings 
     LIVE_API_TIMEOUT_SECONDS: float = 10.0
@@ -49,6 +55,14 @@ class Settings(BaseSettings):
     X_CLIENT_ID: str = ""
     X_CLIENT_SECRET: str = ""
     X_BEARER_TOKEN: str = ""
+    INSTAGRAM_CLIENT_ID: str = ""
+    INSTAGRAM_CLIENT_SECRET: str = ""
+    INSTAGRAM_REDIRECT_URI: str = "http://localhost:8000/api/v1/oauth/instagram/callback"
+    FACEBOOK_REDIRECT_URI: str = "http://localhost:8000/api/v1/oauth/facebook/callback"
+    LINKEDIN_REDIRECT_URI: str = "http://localhost:8000/api/v1/oauth/linkedin/callback"
+    X_REDIRECT_URI: str = "http://localhost:8000/api/v1/oauth/x/callback"
+    TIKTOK_REDIRECT_URI: str = "http://localhost:8000/api/v1/oauth/tiktok/callback"
+
 
     model_config = SettingsConfigDict(
         env_file=".env",

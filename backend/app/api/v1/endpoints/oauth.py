@@ -16,6 +16,17 @@ from app.models.content_item import ContentItem, DailyMetric
 from app.models.social_account import Platform, SocialAccount
 from app.models.user import User
 from app.services.connectors.youtube import OAuthYouTubeBundle, youtube_connector
+from app.services.instagram_service import (
+    build_instagram_auth_url,
+    exchange_code_for_long_lived_token,
+    fetch_instagram_media,
+    fetch_instagram_profile,
+    upsert_instagram_account,
+)
+
+
+
+
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -256,3 +267,79 @@ def youtube_oauth_callback(
     db.commit()
 
     return RedirectResponse(url=f"{frontend_target}?oauth=success&platform=youtube")
+    # return RedirectResponse(url=f"{settings.FRONTEND_URL}/dashboard/{SocialAccount.platform}?oauth=success")
+
+
+
+@router.get("/instagram/authorize")
+def instagram_authorize(current_user: User = Depends(get_current_user)):
+    auth_url = build_instagram_auth_url(state=str(current_user.id))
+    return {"auth_url": auth_url}
+
+
+@router.get("/instagram/callback")
+def instagram_callback(
+    code: str = Query(...),
+    state: str = Query(...),
+    db: Session = Depends(get_db),
+):
+    try:
+        user_id = UUID(state)
+        token_data = exchange_code_for_long_lived_token(code)
+        profile = fetch_instagram_profile(token_data["access_token"])
+        upsert_instagram_account(
+            db=db,
+            user_id=user_id,
+            profile=profile,
+            access_token=token_data["access_token"],
+            expires_in=token_data["expires_in"],
+        )
+        # return RedirectResponse(
+        #     url="http://localhost:5173/dashboard/instagram?connected=true"
+        # )
+        # return RedirectResponse(url=f"{settings.FRONTEND_URL}/dashboard/{SocialAccount.platform}?oauth=success")
+        return RedirectResponse(
+            url=f"{settings.FRONTEND_URL.rstrip('/')}/dashboard/instagram?oauth=success&platform=instagram"
+        )
+
+    except Exception as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Instagram OAuth callback failed: {exc}",
+        )
+
+
+@router.post("/instagram/sync")
+def instagram_sync(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    account = (
+        db.query(SocialAccount)
+        .filter(
+            SocialAccount.user_id == current_user.id,
+            SocialAccount.platform == "instagram",
+            SocialAccount.is_connected.is_(True),
+        )
+        .first()
+    )
+    if not account or not getattr(account, "access_token", None):
+        raise HTTPException(
+            status_code=404,
+            detail="No connected Instagram account found.",
+        )
+
+    profile = fetch_instagram_profile(account.access_token)
+    media = fetch_instagram_media(account.access_token)
+    upsert_instagram_account(
+        db=db,
+        user_id=current_user.id,
+        profile=profile,
+        access_token=account.access_token,
+        expires_in=5184000,
+    )
+    return {
+        "profile": profile,
+        "media_count_fetched": len(media),
+        "media": media,
+    }
