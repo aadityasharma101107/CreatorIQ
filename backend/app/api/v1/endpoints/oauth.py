@@ -273,8 +273,20 @@ def youtube_oauth_callback(
 
 @router.get("/instagram/authorize")
 def instagram_authorize(current_user: User = Depends(get_current_user)):
-    auth_url = build_instagram_auth_url(state=str(current_user.id))
-    return {"auth_url": auth_url}
+    """Return Instagram OAuth authorization URL for the logged-in user."""
+    try:
+        state = _create_oauth_state_token(current_user.id, Platform.INSTAGRAM.value)
+        auth_url = build_instagram_auth_url(state=state)
+        return {
+            "authorization_url": auth_url,
+            "auth_url": auth_url,  # keep temporarily if frontend reads auth_url
+            "platform": Platform.INSTAGRAM.value,
+        }
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
 
 
 @router.get("/instagram/callback")
@@ -283,8 +295,17 @@ def instagram_callback(
     state: str = Query(...),
     db: Session = Depends(get_db),
 ):
+    """Handle Instagram OAuth callback, store long-lived token, and redirect to frontend."""
+    frontend_target = f"{settings.FRONTEND_URL.rstrip('/')}/dashboard/instagram"
+
+    if error or not code or not state:
+        return RedirectResponse(
+            url=f"{frontend_target}?oauth=error&reason={error or 'missing_code'}"
+        )
+
+    user_id, _ = _decode_oauth_state_token(state)
+
     try:
-        user_id = UUID(state)
         token_data = exchange_code_for_long_lived_token(code)
         profile = fetch_instagram_profile(token_data["access_token"])
         upsert_instagram_account(
@@ -294,18 +315,13 @@ def instagram_callback(
             access_token=token_data["access_token"],
             expires_in=token_data["expires_in"],
         )
-        # return RedirectResponse(
-        #     url="http://localhost:5173/dashboard/instagram?connected=true"
-        # )
-        # return RedirectResponse(url=f"{settings.FRONTEND_URL}/dashboard/{SocialAccount.platform}?oauth=success")
         return RedirectResponse(
-            url=f"{settings.FRONTEND_URL.rstrip('/')}/dashboard/instagram?oauth=success&platform=instagram"
+            url=f"{frontend_target}?oauth=success&platform=instagram"
         )
-
     except Exception as exc:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Instagram OAuth callback failed: {exc}",
+        logger.warning("Instagram OAuth callback failed: %s", exc)
+        return RedirectResponse(
+            url=f"{frontend_target}?oauth=error&reason=instagram_callback_failed"
         )
 
 
@@ -318,7 +334,7 @@ def instagram_sync(
         db.query(SocialAccount)
         .filter(
             SocialAccount.user_id == current_user.id,
-            SocialAccount.platform == "instagram",
+            SocialAccount.platform == Platform.INSTAGRAM.value,
             SocialAccount.is_connected.is_(True),
         )
         .first()
