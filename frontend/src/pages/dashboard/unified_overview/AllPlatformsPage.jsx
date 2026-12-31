@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import ComparisonBarChart from "../../../components/charts/comparisonBarChart";
+import ComparisonBarChart from "../../../components/charts/ComparisonBarChart";
 import MetricCard from "../../../components/charts/MetricCard";
 import TrendAreaChart from "../../../components/charts/TrendAreaChart";
 import { PLATFORMS_BY_ID } from "../../../config/platformsConfig";

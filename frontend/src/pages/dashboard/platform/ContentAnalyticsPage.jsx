@@ -2,7 +2,7 @@ import { useOutletContext } from "react-router-dom";
 import ContentComparison from "../../../features/analytics/components/ContentComparison";
 import EngagementMonitor from "../../../features/analytics/components/EngagementMonitor";
 import PerformanceTrends from "../../../features/analytics/components/PerformanceTrends";
-import Reachanalysis from "../../../features/analytics/components/Reachanalysis";
+import Reachanalysis from "../../../features/analytics/components/ReachAnalysis";
 import TopPerforming from "../../../features/analytics/components/TopPerforming";
 
 export default function ContentAnalyticsPage() {
