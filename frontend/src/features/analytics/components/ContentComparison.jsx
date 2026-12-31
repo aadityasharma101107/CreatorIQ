@@ -1,4 +1,4 @@
-import ComparisonBarChart from "../../../components/charts/comparisonBarChart";
+import ComparisonBarChart from "../../../components/charts/ComparisonBarChart";
 
 export default function ContentComparison({
   contentBreakdown = [],
